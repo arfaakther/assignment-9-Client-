@@ -1,0 +1,244 @@
+"use client"
+
+import Link from "next/link"
+import { useState } from "react"
+import {
+  Building,
+  LogIn,
+  LogOut,
+  Menu,
+  Search,
+  ShieldCheck,
+  UserPlus,
+  Package,
+  X,
+} from "lucide-react"
+
+import { useAuth } from "@/components/auth-provider"
+import { cn } from "@/lib/utils"
+
+const navItems = [
+  { label: "Home", href: "/" },
+  { label: "All Equipment", href: "/#equipment" },
+  { label: "About Us", href: "/#about" },
+  { label: "Contact Us", href: "/#contact" },
+  { label: "How It Works", href: "/#how-it-works" },
+] as const
+
+const roleBadges = {
+  admin: {
+    label: "Admin",
+    icon: ShieldCheck,
+    className:
+      "border-[#e7dcff] bg-[#f8f4ff] text-[#7c3aed] hover:bg-[#f1e9ff]",
+  },
+  owner: {
+    label: "Owner",
+    icon: Building,
+    className:
+      "border-[#f4e4ad] bg-[#fffaeb] text-[#9a7415] hover:bg-[#fff5d6]",
+  },
+} as const
+
+export function SiteHeader() {
+  const { user, logout } = useAuth()
+  const [active, setActive] = useState("Home")
+  const [menuOpen, setMenuOpen] = useState(false)
+  const roleBadge = user ? roleBadges[user.role] : null
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-[#efe9e3] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
+      <div className="mx-auto flex h-20 w-full max-w-[1320px] items-center gap-9 px-5 sm:px-8">
+        <Link
+          href="/"
+          aria-label="Gearloop home"
+          className="flex shrink-0 items-center gap-2.5"
+        >
+          <span className="grid size-11 place-items-center rounded-[13px] bg-gradient-to-br from-[#D7F36A] to-[#A8D832] shadow-[0_6px_14px_-6px_rgba(168,216,50,0.6)]">
+            <Package className="size-[22px] text-[#173F35]" strokeWidth={2.4} />
+          </span>
+          <span className="text-[26px] leading-none font-extrabold tracking-[-0.02em] text-ink">
+            Gear<span className="text-[#A8D832]">loop</span>
+          </span>
+        </Link>
+
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-7 min-[1350px]:flex"
+        >
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              aria-current={active === item.label ? "page" : undefined}
+              onClick={() => setActive(item.label)}
+              className={cn(
+                "relative py-2 text-[15px] font-medium whitespace-nowrap transition-colors",
+                active === item.label
+                  ? "text-[#A8D832]"
+                  : "text-ink-muted hover:text-[#A8D832]"
+              )}
+            >
+              {item.label}
+              <span
+                className={cn(
+                  "absolute inset-x-0 -bottom-0.5 h-[2.5px] rounded-full bg-[#A8D832] transition-opacity",
+                  active === item.label ? "opacity-100" : "opacity-0"
+                )}
+              />
+            </Link>
+          ))}
+        </nav>
+
+        <div className="ml-auto hidden shrink-0 items-center gap-2 min-[1350px]:flex">
+          {roleBadge && (
+            <span
+              className={cn(
+                "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold whitespace-nowrap",
+                roleBadge.className
+              )}
+            >
+              <roleBadge.icon className="size-[15px]" strokeWidth={2.2} />
+              {roleBadge.label}
+            </span>
+          )}
+
+          <button
+            type="button"
+            aria-label="Search equipment"
+            className="grid size-9 place-items-center rounded-full text-ink-muted transition-colors hover:bg-[#f6f1ec] hover:text-ink"
+          >
+            <Search className="size-[18px]" />
+          </button>
+
+          <div className="ml-1 flex items-center gap-2">
+            {user ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#e7e1db] bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-[#d9d0c7] hover:bg-[#faf7f4]"
+              >
+                <LogOut className="size-[15px]" strokeWidth={2.2} />
+                Logout
+              </button>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-[#e7e1db] bg-white px-3.5 text-[13px] font-semibold whitespace-nowrap text-ink transition-colors hover:border-[#d9d0c7] hover:bg-[#faf7f4]"
+                >
+                  <LogIn className="size-[15px]" strokeWidth={2.2} />
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-ink px-3.5 text-[13px] font-semibold whitespace-nowrap text-white shadow-[0_6px_14px_-8px_rgba(43,27,19,0.9)] transition-colors hover:bg-[#3d281d]"
+                >
+                  <UserPlus
+                    className="size-[15px] text-[#f6a25f]"
+                    strokeWidth={2.2}
+                  />
+                  Register
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="ml-auto flex shrink-0 items-center gap-1 min-[1350px]:hidden">
+          <button
+            type="button"
+            aria-label="Search equipment"
+            className="grid size-9 place-items-center rounded-full text-ink-muted transition-colors hover:bg-[#f6f1ec] hover:text-ink"
+          >
+            <Search className="size-[18px]" />
+          </button>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="grid size-9 place-items-center rounded-full text-ink transition-colors hover:bg-[#f6f1ec]"
+          >
+            {menuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <div
+          id="mobile-nav"
+          className="absolute inset-x-0 top-full max-h-[calc(100svh-5rem)] overflow-y-auto border-t border-[#efe9e3] bg-white px-5 pt-2 pb-5 shadow-[0_18px_32px_-20px_rgba(43,27,19,0.45)] min-[1350px]:hidden"
+        >
+          <nav aria-label="Mobile" className="flex flex-col">
+            {navItems.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={active === item.label ? "page" : undefined}
+                onClick={() => {
+                  setActive(item.label)
+                  setMenuOpen(false)
+                }}
+                className={cn(
+                  "rounded-lg px-3 py-3 text-[15px] font-medium transition-colors",
+                  active === item.label
+                    ? "bg-brand-soft text-[#5f7a15]"
+                    : "text-ink-muted hover:bg-[#faf7f4] hover:text-ink"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+
+          <div className="mt-4 space-y-2">
+            {roleBadge && (
+              <span
+                className={cn(
+                  "inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full border px-3 text-[13px] font-semibold",
+                  roleBadge.className
+                )}
+              >
+                <roleBadge.icon className="size-[15px]" strokeWidth={2.2} />
+                {roleBadge.label}
+              </span>
+            )}
+
+            {user ? (
+              <button
+                type="button"
+                onClick={logout}
+                className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] border border-[#e7e1db] bg-white text-[13px] font-semibold text-ink transition-colors hover:bg-[#faf7f4]"
+              >
+                <LogOut className="size-[15px]" strokeWidth={2.2} />
+                Logout
+              </button>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                <Link
+                  href="/login"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] border border-[#e7e1db] bg-white text-[13px] font-semibold text-ink transition-colors hover:bg-[#faf7f4]"
+                >
+                  <LogIn className="size-[15px]" strokeWidth={2.2} />
+                  Login
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-ink text-[13px] font-semibold text-white transition-colors hover:bg-[#3d281d]"
+                >
+                  <UserPlus
+                    className="size-[15px] text-[#f6a25f]"
+                    strokeWidth={2.2}
+                  />
+                  Register
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </header>
+  )
+}
