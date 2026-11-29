@@ -1,18 +1,16 @@
+
 "use client"
 
 import * as React from "react"
+import { authClient } from "@/lib/auth-client"
 
-import {
-  AUTH_ROLE_COOKIE,
-  demoUsers,
-  type AuthUser,
-  type UserRole,
-} from "@/lib/auth-types"
+import type { AuthUser, UserRole } from "@/lib/auth-types"
 
 type AuthContextValue = {
   user: AuthUser | null
-  login: (role: UserRole) => void
-  logout: () => void
+  isLoading: boolean
+  login: (email: string, password: string) => Promise<void>
+  logout: () => Promise<void>
 }
 
 const AuthContext = React.createContext<AuthContextValue | null>(null)
@@ -24,29 +22,60 @@ export function AuthProvider({
   children: React.ReactNode
   initialUser?: AuthUser | null
 }) {
-  const [user, setUser] = React.useState<AuthUser | null>(initialUser)
+  const { data: session, isPending } = authClient.useSession()
 
-  const login = React.useCallback((role: UserRole) => {
-    // Demo auth only — replace this with your real sign-in flow.
-    setUser(demoUsers[role])
+  const user = React.useMemo<AuthUser | null>(() => {
+    if (!session?.user) {
+      return isPending ? initialUser : null
+    }
 
-    const secure = window.location.protocol === "https:" ? "; secure" : ""
-    document.cookie = `${AUTH_ROLE_COOKIE}=${role}; path=/; max-age=${
-      60 * 60 * 24 * 7
-    }; samesite=lax${secure}`
-  }, [])
+    const sessionUser = session.user as typeof session.user & {
+      role?: UserRole
+    }
 
-  const logout = React.useCallback(() => {
-    setUser(null)
-    document.cookie = `${AUTH_ROLE_COOKIE}=; path=/; max-age=0; samesite=lax`
+    return {
+      ...sessionUser,
+      role: sessionUser.role || "user",
+    } as AuthUser
+  }, [session, isPending, initialUser])
+
+  const login = React.useCallback(
+    async (email: string, password: string) => {
+      const { error } = await authClient.signIn.email({
+        email,
+        password,
+      })
+
+      if (error) {
+        throw new Error(error.message || "Login failed. Please try again.")
+      }
+    },
+    []
+  )
+
+  const logout = React.useCallback(async () => {
+    const { error } = await authClient.signOut()
+
+    if (error) {
+      throw new Error(error.message || "Logout failed. Please try again.")
+    }
   }, [])
 
   const value = React.useMemo(
-    () => ({ user, login, logout }),
-    [user, login, logout]
+    () => ({
+      user,
+      isLoading: isPending,
+      login,
+      logout,
+    }),
+    [user, isPending, login, logout]
   )
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+    </AuthContext.Provider>
+  )
 }
 
 export function useAuth() {

@@ -4,7 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 import "./globals.css"
 import { AuthProvider } from "@/components/auth-provider"
 import { ThemeProvider } from "@/components/theme-provider"
-import { AUTH_ROLE_COOKIE, demoUsers, isUserRole } from "@/lib/auth-types"
+import { AUTH_ROLE_COOKIE, isUserRole } from "@/lib/auth-types"
 import { cn } from "@/lib/utils"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
