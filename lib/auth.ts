@@ -20,14 +20,18 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  
   user: {
-       additionalFields: {
-          role: {
-              type: ["admin","owner","user"],
-              input: false
-            } 
-        }
+  additionalFields: {
+    role: {
+      type: "string",
+      required: false,
+      defaultValue: "user",
+      input: false,
+      options: ["admin", "owner", "user"],
     },
+  },
+},
 
 socialProviders: {
     google: {
