@@ -150,16 +150,16 @@ export default function AddEquipmentPage() {
         availableQuantity: Number(form.availableQuantity),
       }
 
-      const response = await fetch(
-        editId
-          ? `/api/owner/equipment/${editId}`
-          : "/api/owner/equipment",
-        {
-          method: editId ? "PATCH" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        }
-      )
+     const response = await fetch(
+  editId
+    ? `/api/owner/equipment/${editId}`
+    : "http://localhost:5000/equipments",
+  {
+    method: editId ? "PATCH" : "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  }
+)
 
       const result = await response.json()
 
