@@ -51,11 +51,12 @@ const roleBadges = {
   },
 } as const
 
+
 export function SiteHeader() {
   const { user, logout } = useAuth()
-
+  
   const [active, setActive] = useState("Home")
-  const [menuOpen, setMenuOpen] = useState(false)
+    const [menuOpen, setMenuOpen] = useState(false)
 
   const pathname = usePathname()
 
@@ -80,6 +81,14 @@ if (!window.location.hash) {
     .join("")
     .slice(0, 2)
     .toUpperCase()
+
+const dashboardLink =
+    user?.role === "admin"
+      ? "/dashboard/admin"
+      : user?.role === "owner"
+        ? "/dashboard/owner"
+        : "/dashboard/user";
+
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#efe9e3] bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90">
@@ -143,6 +152,7 @@ if (!window.location.hash) {
             <div className="ml-1 flex items-center gap-3 border-l border-[#efe9e3] pl-3">
               
               {/* User Information */}
+              <Link href={dashboardLink}>
 <div className="flex items-center gap-2.5">
   {user.image ? (
     <img
@@ -177,7 +187,7 @@ if (!window.location.hash) {
       {roleBadge.label}
     </span>
   )}
-</div>
+</div></Link>
 
               {/* Logout */}
               <button
@@ -268,6 +278,7 @@ if (!window.location.hash) {
             {user ? (
               <>
                 {/* Mobile User Information */}
+                <Link href={dashboardLink}>
                 <div className="flex items-center gap-3 rounded-xl border border-[#efe9e3] bg-[#faf7f4] p-3">
                   {user.image ? (
                     <img
@@ -301,7 +312,7 @@ if (!window.location.hash) {
                       </span>
                     )}
                   </div>
-                </div>
+                </div></Link>
 
                 <button
                   type="button"

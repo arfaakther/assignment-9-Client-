@@ -28,7 +28,7 @@ export default function AdminProfilePage() {
   useEffect(() => {
     const fetchProfile = async () => {
       try {
-        const response = await fetch("/api/profile");
+        const response = await fetch("/api/admin/profile");
         const data = await response.json();
 
         if (!response.ok) {
@@ -61,7 +61,7 @@ export default function AdminProfilePage() {
       setSaving(true);
       setMessage("");
 
-      const response = await fetch("/api/profile", {
+      const response = await fetch("/api/admin/profile", {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

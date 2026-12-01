@@ -29,7 +29,17 @@ export const auth = betterAuth({
       defaultValue: "user",
       input: false,
       options: ["admin", "owner", "user"],
-    },
+      },
+    phone: {
+  type: "string",
+  required: false,
+  input: true,
+},
+address: {
+  type: "string",
+  required: false,
+  input: true,
+},
   },
 },
 
