@@ -5,7 +5,9 @@ import "./globals.css"
 import { AuthProvider } from "@/components/auth-provider"
 import { ThemeProvider } from "@/components/theme-provider"
 import { AUTH_ROLE_COOKIE, isUserRole } from "@/lib/auth-types"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+import { Footer } from "@/components/footer";
+import { SiteHeader } from "@/components/site-header";
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -35,7 +37,11 @@ export default async function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <AuthProvider initialUser={initialUser}>{children}</AuthProvider>
+          <AuthProvider initialUser={initialUser}>
+             <SiteHeader />
+            {children}
+           <Footer />
+          </AuthProvider>
         </ThemeProvider>
       </body>
     </html>

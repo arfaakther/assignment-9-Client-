@@ -14,6 +14,7 @@ import {
   Loader2,
   Heart,
   CheckCircle,
+  X,
 } from "lucide-react";
 
 import { useAuth } from "@/components/auth-provider";
@@ -38,6 +39,8 @@ type Equipment = {
   createdAt?: string;
 };
 
+const API_URL = "http://localhost:5000";
+
 export default function EquipmentDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -49,7 +52,26 @@ export default function EquipmentDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Check login and fetch equipment
+  // Favorites
+  const [favoriteId, setFavoriteId] = useState("");
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [favoriteMessage, setFavoriteMessage] = useState("");
+
+  // Booking
+  const [bookingOpen, setBookingOpen] = useState(false);
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const [contactNumber, setContactNumber] = useState("");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [notes, setNotes] = useState("");
+  const [bookingError, setBookingError] = useState("");
+  const [bookingMessage, setBookingMessage] = useState("");
+  const [bookingSubmitting, setBookingSubmitting] = useState(false);
+
+  const today = new Date().toLocaleDateString("en-CA");
+
+  // Fetch equipment and favorites
   useEffect(() => {
     if (authLoading) return;
 
@@ -58,25 +80,37 @@ export default function EquipmentDetailsPage() {
       return;
     }
 
-    const fetchEquipment = async () => {
+    const fetchData = async () => {
       try {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
-          `http://localhost:5000/equipments/${id}`
-        );
+        const [equipmentResponse, favoritesResponse] = await Promise.all([
+          fetch(`${API_URL}/equipments/${id}`),
+          fetch(`${API_URL}/favorites/${user.id}`),
+        ]);
 
-        if (!response.ok) {
+        if (!equipmentResponse.ok) {
           throw new Error(
-            response.status === 404
+            equipmentResponse.status === 404
               ? "Equipment not found."
               : "Failed to load equipment."
           );
         }
 
-        const data = await response.json();
-        setEquipment(data);
+        const equipmentData = await equipmentResponse.json();
+        setEquipment(equipmentData);
+
+        if (favoritesResponse.ok) {
+          const favoritesData = await favoritesResponse.json();
+
+          const savedEquipment = favoritesData.find(
+            (item: Equipment & { favoriteId: string }) =>
+              item._id === id
+          );
+
+          setFavoriteId(savedEquipment?.favoriteId || "");
+        }
       } catch (error) {
         setError(
           error instanceof Error
@@ -88,10 +122,204 @@ export default function EquipmentDetailsPage() {
       }
     };
 
-    if (id) {
-      fetchEquipment();
+    if (id && user.id) {
+      fetchData();
     }
   }, [id, user, authLoading, router]);
+
+  // Add or remove favorite
+  const handleFavorite = async () => {
+    if (!user) {
+      router.push("/login");
+      return;
+    }
+
+    try {
+      setFavoriteLoading(true);
+      setFavoriteMessage("");
+
+      if (favoriteId) {
+        const response = await fetch(
+          `${API_URL}/favorites/${favoriteId}`,
+          {
+            method: "DELETE",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              userId: user.id,
+            }),
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to remove favorite.");
+        }
+
+        setFavoriteId("");
+        setFavoriteMessage("Removed from favorites.");
+      } else {
+        const response = await fetch(`${API_URL}/favorites`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: user.id,
+            equipmentId: id,
+          }),
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to add favorite.");
+        }
+
+        const favoritesResponse = await fetch(
+          `${API_URL}/favorites/${user.id}`
+        );
+
+        if (favoritesResponse.ok) {
+          const favoritesData = await favoritesResponse.json();
+
+          const savedEquipment = favoritesData.find(
+            (item: Equipment & { favoriteId: string }) =>
+              item._id === id
+          );
+
+          setFavoriteId(savedEquipment?.favoriteId || "");
+        }
+
+        setFavoriteMessage("Added to favorites!");
+      }
+    } catch (error) {
+      setFavoriteMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
+      );
+    } finally {
+      setFavoriteLoading(false);
+    }
+  };
+
+  // Rental calculation
+  const rentalDays =
+    startDate && endDate
+      ? Math.max(
+          0,
+          Math.ceil(
+            (new Date(`${endDate}T00:00:00`).getTime() -
+              new Date(`${startDate}T00:00:00`).getTime()) /
+              (1000 * 60 * 60 * 24)
+          ) + 1
+        )
+      : 0;
+
+  const rentalType = equipment?.rentalType?.toLowerCase() || "day";
+
+  let rentalUnits = rentalDays;
+
+  if (rentalType.includes("week")) {
+    rentalUnits = Math.ceil(rentalDays / 7);
+  } else if (rentalType.includes("month")) {
+    rentalUnits = Math.ceil(rentalDays / 30);
+  }
+
+  const totalPrice =
+    equipment && rentalUnits > 0
+      ? equipment.rentalPrice * rentalUnits * quantity
+      : 0;
+
+  // Open booking modal
+  const openBooking = () => {
+    setBookingError("");
+    setBookingMessage("");
+    setBookingOpen(true);
+  };
+
+  // Booking form validation
+ 
+const handleBookingSubmit = async (
+  e: React.FormEvent<HTMLFormElement>
+) => {
+  e.preventDefault();
+
+  setBookingError("");
+  setBookingMessage("");
+
+  if (!startDate || !endDate) {
+    setBookingError("Please select your rental dates.");
+    return;
+  }
+
+  if (startDate < today) {
+    setBookingError("Start date cannot be in the past.");
+    return;
+  }
+
+  if (endDate < startDate) {
+    setBookingError("End date must be after the start date.");
+    return;
+  }
+
+  if (
+    !Number.isInteger(quantity) ||
+    quantity < 1 ||
+    quantity > equipment!.availableQuantity
+  ) {
+    setBookingError("Please enter a valid quantity.");
+    return;
+  }
+
+  if (!contactNumber.trim() || !deliveryAddress.trim()) {
+    setBookingError("Please provide your contact number and delivery address.");
+    return;
+  }
+
+  try {
+    setBookingSubmitting(true);
+
+    const response = await fetch("/api/bookings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        equipmentId: equipment!._id,
+        startDate,
+        endDate,
+        quantity,
+        contactNumber,
+        deliveryAddress,
+        notes,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to create booking.");
+    }
+
+    setBookingMessage(
+      "Booking submitted successfully! Your booking is pending confirmation."
+    );
+
+  } catch (error) {
+    setBookingError(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong."
+    );
+  } finally {
+    setBookingSubmitting(false);
+  }
+};
+
 
   if (authLoading || loading) {
     return (
@@ -135,8 +363,6 @@ export default function EquipmentDetailsPage() {
   return (
     <main className="min-h-screen bg-[#faf7f3] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-
-        {/* Back Button */}
         <Link
           href="/equipments"
           className="mb-8 inline-flex items-center gap-2 text-sm font-semibold text-[#737d72] transition hover:text-[#668b36]"
@@ -145,9 +371,7 @@ export default function EquipmentDetailsPage() {
           Back to Equipment
         </Link>
 
-        {/* Equipment Details */}
         <div className="grid gap-8 lg:grid-cols-2">
-
           {/* Equipment Image */}
           <div className="overflow-hidden rounded-3xl border border-[#e7e1db] bg-white">
             <div className="relative h-[300px] sm:h-[450px]">
@@ -192,9 +416,7 @@ export default function EquipmentDetailsPage() {
 
             {/* Price */}
             <div className="mt-7 rounded-2xl border border-[#e7e1db] bg-white p-5">
-              <p className="text-sm text-[#737d72]">
-                Rental Price
-              </p>
+              <p className="text-sm text-[#737d72]">Rental Price</p>
 
               <div className="mt-2 flex items-baseline gap-2">
                 <span className="text-3xl font-black text-[#26382b]">
@@ -252,32 +474,50 @@ export default function EquipmentDetailsPage() {
               )}
             </div>
 
-            {/* Buttons - functionality comes in next steps */}
+            {/* Action Buttons */}
             <div className="mt-7 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                disabled
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-[#dce8d2] bg-white px-4 py-3 font-bold text-[#55752a] opacity-60"
-                title="Favorites functionality will be added next"
+                onClick={handleFavorite}
+                disabled={favoriteLoading}
+                className={`inline-flex items-center justify-center gap-2 rounded-full border px-4 py-3 font-bold transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                  favoriteId
+                    ? "border-red-200 bg-red-50 text-red-600"
+                    : "border-[#dce8d2] bg-white text-[#55752a] hover:bg-[#eaf3df]"
+                }`}
               >
-                <Heart size={18} />
-                Add to Favorites
+                {favoriteLoading ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <Heart
+                    size={18}
+                    fill={favoriteId ? "currentColor" : "none"}
+                  />
+                )}
+
+                {favoriteLoading
+                  ? "Please wait..."
+                  : favoriteId
+                    ? "Remove Favorite"
+                    : "Add to Favorites"}
               </button>
 
               <button
                 type="button"
+                onClick={openBooking}
                 disabled={!isAvailable}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#26382b] px-4 py-3 font-bold text-white transition hover:bg-[#3c5742] disabled:cursor-not-allowed disabled:opacity-50"
-                title="Booking functionality will be added next"
               >
                 <CalendarDays size={18} />
                 Book Now
               </button>
             </div>
 
-            <p className="mt-3 text-xs text-[#84936d]">
-              Favorites and booking will be connected in the next steps.
-            </p>
+            {favoriteMessage && (
+              <p className="mt-3 text-sm text-[#668b36]">
+                {favoriteMessage}
+              </p>
+            )}
           </div>
         </div>
 
@@ -347,6 +587,211 @@ export default function EquipmentDetailsPage() {
           </p>
         </section>
       </div>
+
+      
+      {/* Booking Modal */}
+      {bookingOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-5">
+          <div className="relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-3xl bg-white shadow-xl">
+
+            {/* Modal Header - Always Visible */}
+            <div className="sticky top-0 z-20 flex shrink-0 items-center justify-between border-b border-[#eee9e3] bg-white px-5 py-4 sm:px-7">
+              <div>
+                <h2 className="text-xl font-black text-[#26382b] sm:text-2xl">
+                  Book Equipment
+                </h2>
+                <p className="mt-1 text-xs text-[#737d72] sm:text-sm">
+                  Enter your rental details below.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setBookingOpen(false)}
+                className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#faf7f3] text-[#26382b] transition hover:bg-[#e7e1db]"
+                aria-label="Close booking form"
+              >
+                <X size={22} />
+              </button>
+            </div>
+
+            {/* Scrollable Form Content */}
+            <div className="overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
+              {/* Equipment Summary */}
+              <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#faf7f3] p-3 sm:gap-4 sm:p-4">
+                {equipment.image && (
+                  <img
+                    src={equipment.image}
+                    alt={equipment.name}
+                    className="size-14 shrink-0 rounded-xl object-cover sm:size-16"
+                  />
+                )}
+
+                <div className="min-w-0">
+                  <h3 className="truncate font-bold text-[#26382b]">
+                    {equipment.name}
+                  </h3>
+                  <p className="mt-1 text-sm text-[#737d72]">
+                    ৳{equipment.rentalPrice} / {equipment.rentalType}
+                  </p>
+                  <p className="mt-1 text-xs text-[#668b36]">
+                    {equipment.availableQuantity} units available
+                  </p>
+                </div>
+              </div>
+
+              <form onSubmit={handleBookingSubmit} className="space-y-4">
+                {/* Rental Dates */}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                      Start Date
+                    </label>
+                    <input
+                      type="date"
+                      min={today}
+                      value={startDate}
+                      onChange={(e) => setStartDate(e.target.value)}
+                      required
+                      className="w-full rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      min={startDate || today}
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      required
+                      className="w-full rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                    />
+                  </div>
+                </div>
+
+                {/* Quantity */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                    Quantity
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={equipment.availableQuantity}
+                    value={quantity}
+                    onChange={(e) => setQuantity(Number(e.target.value))}
+                    required
+                    className="w-full rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                  />
+                  <p className="mt-1 text-xs text-[#737d72]">
+                    Maximum {equipment.availableQuantity} units.
+                  </p>
+                </div>
+
+                {/* Contact Number */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                    Contact Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={contactNumber}
+                    onChange={(e) => setContactNumber(e.target.value)}
+                    placeholder="Enter your phone number"
+                    required
+                    className="w-full rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                  />
+                </div>
+
+                {/* Delivery Address */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                    Delivery Address
+                  </label>
+                  <textarea
+                    value={deliveryAddress}
+                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    placeholder="Enter your complete delivery address"
+                    rows={2}
+                    required
+                    className="w-full resize-none rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                  />
+                </div>
+
+                {/* Additional Notes */}
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#26382b]">
+                    Additional Notes (Optional)
+                  </label>
+                  <textarea
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Any special instructions?"
+                    rows={2}
+                    className="w-full resize-none rounded-xl border border-[#e7e1db] bg-white px-3 py-2.5 text-sm text-[#26382b] outline-none focus:border-[#668b36]"
+                  />
+                </div>
+
+                {/* Price Summary */}
+                <div className="rounded-2xl border border-[#dce8d2] bg-[#f5f9ef] p-3 sm:p-4">
+                  <div className="flex justify-between text-sm text-[#737d72]">
+                    <span>Rental Duration</span>
+                    <span>{rentalDays} days</span>
+                  </div>
+
+                  <div className="mt-2 flex justify-between text-sm text-[#737d72]">
+                    <span>Quantity</span>
+                    <span>{quantity} units</span>
+                  </div>
+
+                  <div className="mt-2 flex justify-between text-sm text-[#737d72]">
+                    <span>Rental Units</span>
+                    <span>{rentalUnits}</span>
+                  </div>
+
+                  <div className="my-3 border-t border-[#dce8d2]" />
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-[#26382b]">
+                      Estimated Total
+                    </span>
+                    <span className="text-xl font-black text-[#55752a] sm:text-2xl">
+                      ৳{totalPrice.toLocaleString("en-BD")}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Error */}
+                {bookingError && (
+                  <p className="rounded-xl bg-red-50 p-3 text-sm text-red-600">
+                    {bookingError}
+                  </p>
+                )}
+
+                {/* Success */}
+                {bookingMessage && (
+                  <p className="rounded-xl bg-green-50 p-3 text-sm text-green-700">
+                    {bookingMessage}
+                  </p>
+                )}
+
+                {/* Submit */}
+                <button
+                  type="submit"
+                  disabled={bookingSubmitting}
+                  className="w-full rounded-full bg-[#26382b] px-6 py-3 font-bold text-white transition hover:bg-[#3c5742] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {bookingSubmitting ? "Submitting..." : "Confirm Booking"}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
     </main>
   );
 }

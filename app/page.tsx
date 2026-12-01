@@ -1,8 +1,5 @@
 
 import { Banner } from "@/components/banner";
-import { Footer } from "@/components/footer";
-import { SiteHeader } from "@/components/site-header";
-
 import WhyChooseUs from "@/components/home/WhyChooseUs";
 import HowItWorks from "@/components/home/HowItWorks";
 import CustomerReviews from "@/components/home/CustomerReviews";
@@ -13,7 +10,7 @@ import { Categories } from "@/components/Categories";
 export default function Page() {
   return (
     <div className="flex min-h-svh flex-col bg-[#faf7f3]">
-      <SiteHeader />
+     
 
       <main className="flex-1">
         <Banner />
@@ -28,7 +25,7 @@ export default function Page() {
         <TrustedOwners />
       </main>
 
-      <Footer />
+     
     </div>
   )
 }
