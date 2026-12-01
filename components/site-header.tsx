@@ -2,7 +2,7 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
+import { useState,useEffect } from "react"
 import {
   Building,
   LogIn,
@@ -16,11 +16,14 @@ import {
   X,
 } from "lucide-react"
 
+import { usePathname } from "next/navigation"
 import { useAuth } from "@/components/auth-provider"
 import { cn } from "@/lib/utils"
 
+
+
 const navItems = [
-  { label: "Home", href: "/" },
+  { label: "Home", href: "/", },
   { label: "All Equipment", href: "/equipments" },
   { label: "About Us", href: "/#about" },
   { label: "Contact Us", href: "/#contact" },
@@ -53,6 +56,15 @@ export function SiteHeader() {
 
   const [active, setActive] = useState("Home")
   const [menuOpen, setMenuOpen] = useState(false)
+
+  const pathname = usePathname()
+
+useEffect(() => {
+window.history.scrollRestoration = "manual"
+if (!window.location.hash) {
+    window.scrollTo(0, 0)
+  }
+}, [pathname])
 
   // Use User as the default role if no recognized role exists.
   const role =

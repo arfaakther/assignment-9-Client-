@@ -50,6 +50,20 @@ export default function EquipmentsPage() {
   const [availability, setAvailability] = useState("All");
   const [sort, setSort] = useState("recent");
 
+  // Read category from URL and scroll to top
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+
+    const params = new URLSearchParams(window.location.search);
+    const selectedCategory = params.get("category");
+
+    if (selectedCategory && categories.includes(selectedCategory)) {
+      setCategory(selectedCategory);
+    }
+  }, []);
+
+  // Fetch equipment whenever filters change
   useEffect(() => {
     const controller = new AbortController();
 
@@ -60,11 +74,26 @@ export default function EquipmentsPage() {
 
         const params = new URLSearchParams();
 
-        if (search.trim()) params.set("search", search.trim());
-        if (category !== "All") params.set("category", category);
-        if (rentalType !== "All") params.set("rentalType", rentalType);
-        if (minPrice) params.set("minPrice", minPrice);
-        if (maxPrice) params.set("maxPrice", maxPrice);
+        if (search.trim()) {
+          params.set("search", search.trim());
+        }
+
+        if (category !== "All") {
+          params.set("category", category);
+        }
+
+        if (rentalType !== "All") {
+          params.set("rentalType", rentalType);
+        }
+
+        if (minPrice) {
+          params.set("minPrice", minPrice);
+        }
+
+        if (maxPrice) {
+          params.set("maxPrice", maxPrice);
+        }
+
         if (availability !== "All") {
           params.set("availability", availability);
         }
@@ -107,6 +136,28 @@ export default function EquipmentsPage() {
     sort,
   ]);
 
+  // Update URL when category changes
+  const handleCategoryChange = (value: string) => {
+    setCategory(value);
+
+    const params = new URLSearchParams(window.location.search);
+
+    if (value === "All") {
+      params.delete("category");
+    } else {
+      params.set("category", value);
+    }
+
+    const query = params.toString();
+
+    window.history.replaceState(
+      {},
+      "",
+      query ? `/equipments?${query}` : "/equipments"
+    );
+  };
+
+  // Reset all filters
   const resetFilters = () => {
     setSearch("");
     setCategory("All");
@@ -115,6 +166,8 @@ export default function EquipmentsPage() {
     setMaxPrice("");
     setAvailability("All");
     setSort("recent");
+
+    window.history.replaceState({}, "", "/equipments");
   };
 
   const inputClass =
@@ -183,7 +236,7 @@ export default function EquipmentsPage() {
 
               <select
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) => handleCategoryChange(e.target.value)}
                 className={inputClass}
               >
                 {categories.map((item) => (
@@ -286,6 +339,7 @@ export default function EquipmentsPage() {
             <h2 className="text-xl font-bold text-[#26382b]">
               Available Equipment
             </h2>
+
             <p className="mt-1 text-sm text-ink-muted">
               {equipment.length} equipment found
             </p>
@@ -422,3 +476,4 @@ export default function EquipmentsPage() {
     </main>
   );
 }
+

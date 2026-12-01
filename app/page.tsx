@@ -1,12 +1,14 @@
 
-import { Banner } from "@/components/banner"
-import { Footer } from "@/components/footer"
-import { SiteHeader } from "@/components/site-header"
+import { Banner } from "@/components/banner";
+import { Footer } from "@/components/footer";
+import { SiteHeader } from "@/components/site-header";
 
-import WhyChooseUs from "@/components/home/WhyChooseUs"
-import HowItWorks from "@/components/home/HowItWorks"
-import CustomerReviews from "@/components/home/CustomerReviews"
-import TrustedOwners from "@/components/home/TrustedOwners"
+import WhyChooseUs from "@/components/home/WhyChooseUs";
+import HowItWorks from "@/components/home/HowItWorks";
+import CustomerReviews from "@/components/home/CustomerReviews";
+import TrustedOwners from "@/components/home/TrustedOwners";
+import { FeaturedEquipment } from "@/components/FeaturedEquipment";
+import { Categories } from "@/components/Categories";
 
 export default function Page() {
   return (
@@ -15,6 +17,8 @@ export default function Page() {
 
       <main className="flex-1">
         <Banner />
+        <FeaturedEquipment />
+      <Categories />
 <WhyChooseUs />
 
         <HowItWorks />
