@@ -1,6 +1,6 @@
 
 import OwnerSidebar from "@/components/dashboard/OwnerSidebar"
-import { SiteHeader } from "@/components/site-header"
+
 
 export default function OwnerLayout({
   children,
@@ -9,7 +9,7 @@ export default function OwnerLayout({
 }) {
   return (
     <div className="min-h-screen bg-[#faf7f3]">
-      <SiteHeader />
+    
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-7">

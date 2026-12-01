@@ -26,7 +26,7 @@ export default function MyEquipmentPage() {
   const loadEquipment = async () => {
     try {
       setLoading(true)
-      const response = await fetch("/api/owner/equipment", {
+      const response = await fetch("/api/owners/equipment", {
         cache: "no-store",
       })
       const data = await response.json()
@@ -55,7 +55,7 @@ export default function MyEquipmentPage() {
     if (!confirmed) return
 
     try {
-      const response = await fetch(`/api/owner/equipment/${id}`, {
+      const response = await fetch(`/api/owners/equipment/${id}`, {
         method: "DELETE",
       })
       const data = await response.json()

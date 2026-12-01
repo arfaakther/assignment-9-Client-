@@ -46,7 +46,7 @@ export default function AddEquipmentPage() {
 
     const loadEquipment = async () => {
       try {
-        const response = await fetch(`/api/owner/equipment/${editId}`)
+        const response = await fetch(`/api/owners/equipment/${editId}`)
         if (!response.ok) throw new Error("Could not load equipment.")
 
         const data = await response.json()
@@ -150,10 +150,10 @@ export default function AddEquipmentPage() {
         availableQuantity: Number(form.availableQuantity),
       }
 
-     const response = await fetch(
+const response = await fetch(
   editId
-    ? `/api/owner/equipment/${editId}`
-    : "http://localhost:5000/equipments",
+    ? `/api/owners/equipment/${editId}`
+    : "/api/owners/equipment",
   {
     method: editId ? "PATCH" : "POST",
     headers: { "Content-Type": "application/json" },
