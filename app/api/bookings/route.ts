@@ -18,7 +18,7 @@ async function getAuthenticatedUser() {
   return session.user;
 }
 
-// Create a booking
+// Create a booking and get Stripe Checkout URL
 export async function POST(request: Request) {
   try {
     const user = await getAuthenticatedUser();
@@ -93,10 +93,7 @@ export async function GET() {
       },
       cache: "no-store",
     });
-console.log(
-  "Next.js secret exists:",
-  !!process.env.INTERNAL_API_SECRET
-);
+
     const data = await response.json();
 
     return NextResponse.json(data, {
@@ -107,6 +104,63 @@ console.log(
 
     return NextResponse.json(
       { message: "Failed to fetch bookings." },
+      { status: 500 }
+    );
+  }
+}
+
+// Verify Stripe payment after returning from Checkout
+export async function PATCH(request: Request) {
+  try {
+    const user = await getAuthenticatedUser();
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Please log in to verify your payment." },
+        { status: 401 }
+      );
+    }
+
+    if (!BACKEND_URL || !INTERNAL_API_SECRET) {
+      return NextResponse.json(
+        { message: "Payment service is not configured." },
+        { status: 500 }
+      );
+    }
+
+    const { session_id } = await request.json();
+
+    if (!session_id) {
+      return NextResponse.json(
+        { message: "Payment session ID is required." },
+        { status: 400 }
+      );
+    }
+
+    const response = await fetch(
+      `${BACKEND_URL}/bookings/verify-payment?session_id=${encodeURIComponent(session_id)}`,
+      {
+        method: "GET",
+        headers: {
+          "x-internal-secret": INTERNAL_API_SECRET,
+          "x-user-id": user.id,
+          "x-user-email": user.email || "",
+          "x-user-name": user.name || "",
+        },
+        cache: "no-store",
+      }
+    );
+
+    const data = await response.json();
+
+    return NextResponse.json(data, {
+      status: response.status,
+    });
+  } catch (error) {
+    console.error("Verify payment error:", error);
+
+    return NextResponse.json(
+      { message: "Failed to verify payment." },
       { status: 500 }
     );
   }

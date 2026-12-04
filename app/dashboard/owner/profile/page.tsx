@@ -18,7 +18,7 @@ export default function OwnerProfilePage() {
   useEffect(() => {
     const loadProfile = async () => {
       try {
-        const response = await fetch("/api/profile", { cache: "no-store" })
+        const response = await fetch("/api/owners/profile", { cache: "no-store" })
         if (!response.ok) return
 
         const data = await response.json()
@@ -43,7 +43,7 @@ export default function OwnerProfilePage() {
     setMessage("")
 
     try {
-      const response = await fetch("/api/profile", {
+      const response = await fetch("/api/owners/profile", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, image, phone, address }),

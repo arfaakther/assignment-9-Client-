@@ -114,7 +114,7 @@ export function Banner() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Link
-              href="/#equipment"
+              href="/equipments"
               className="group inline-flex h-12 items-center gap-2 rounded-xl bg-[#D7F36A] px-6 text-sm font-bold text-[#173F35] shadow-[0_14px_30px_-14px_rgba(215,243,106,0.9)] transition-colors hover:bg-[#E4FA8F]"
             >
               Browse all equipment

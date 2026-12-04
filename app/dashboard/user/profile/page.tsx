@@ -1,32 +1,83 @@
-
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useAuth } from "@/components/auth-provider"
-import { UserRound, Save } from "lucide-react"
+import { UserRound, Save, Loader2 } from "lucide-react"
 
 export default function ProfilePage() {
   const { user } = useAuth()
 
-  const [name, setName] = useState(user?.name || "")
-  const [email, setEmail] = useState(user?.email || "")
-  const [image, setImage] = useState(user?.image || "")
+  const [name, setName] = useState("")
+  const [email, setEmail] = useState("")
+  const [image, setImage] = useState("")
   const [phone, setPhone] = useState("")
   const [address, setAddress] = useState("")
 
+  const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState("")
 
+  // Load customer profile
+  useEffect(() => {
+    if (!user) return
+
+    const loadProfile = async () => {
+      try {
+        const response = await fetch("/api/users/profile", {
+          cache: "no-store",
+        })
+
+        const data = await response.json()
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load profile.")
+        }
+
+        const profile = data.profile || {}
+
+        setName(profile.name || user.name || "")
+        setEmail(profile.email || user.email || "")
+        setImage(profile.image || user.image || "")
+        setPhone(profile.phone || "")
+        setAddress(profile.address || "")
+      } catch (error) {
+        console.error("Load profile error:", error)
+
+        setName(user.name || "")
+        setEmail(user.email || "")
+        setImage(user.image || "")
+        setMessage(
+          error instanceof Error
+            ? error.message
+            : "Could not load your profile."
+        )
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadProfile()
+  }, [user])
+
+  // Save customer profile
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
     setSaving(true)
     setMessage("")
 
     try {
-      const response = await fetch("/api/profile", {
+      const response = await fetch("/api/users/profile", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, image, phone, address }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          image,
+          phone,
+          address,
+        }),
       })
 
       const data = await response.json()
@@ -35,14 +86,24 @@ export default function ProfilePage() {
         throw new Error(data.message || "Could not update profile.")
       }
 
-      setMessage("Your profile has been updated.")
+      setMessage("Your profile has been updated successfully.")
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Something went wrong."
+        error instanceof Error
+          ? error.message
+          : "Something went wrong."
       )
     } finally {
       setSaving(false)
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center rounded-2xl border border-[#e7e1db] bg-white p-12">
+        <Loader2 className="animate-spin text-[#55752a]" size={28} />
+      </div>
+    )
   }
 
   return (
@@ -69,7 +130,9 @@ export default function ProfilePage() {
           )}
 
           <div className="min-w-0 flex-1">
-            <p className="font-semibold text-ink">{name || "Your Name"}</p>
+            <p className="font-semibold text-ink">
+              {name || "Your Name"}
+            </p>
             <p className="text-sm text-ink-muted">{email}</p>
           </div>
         </div>
@@ -154,7 +217,11 @@ export default function ProfilePage() {
           disabled={saving}
           className="inline-flex items-center gap-2 rounded-full bg-[#d7f36a] px-6 py-3 text-sm font-bold text-[#26382b] transition hover:bg-[#c8e65b] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          <Save size={16} />
+          {saving ? (
+            <Loader2 size={16} className="animate-spin" />
+          ) : (
+            <Save size={16} />
+          )}
           {saving ? "Saving..." : "Save Changes"}
         </button>
       </form>

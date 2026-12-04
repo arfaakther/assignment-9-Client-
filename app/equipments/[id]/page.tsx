@@ -243,6 +243,7 @@ export default function EquipmentDetailsPage() {
 
   // Booking form validation
  
+
 const handleBookingSubmit = async (
   e: React.FormEvent<HTMLFormElement>
 ) => {
@@ -276,7 +277,9 @@ const handleBookingSubmit = async (
   }
 
   if (!contactNumber.trim() || !deliveryAddress.trim()) {
-    setBookingError("Please provide your contact number and delivery address.");
+    setBookingError(
+      "Please provide your contact number and delivery address."
+    );
     return;
   }
 
@@ -305,9 +308,12 @@ const handleBookingSubmit = async (
       throw new Error(data.message || "Failed to create booking.");
     }
 
-    setBookingMessage(
-      "Booking submitted successfully! Your booking is pending confirmation."
-    );
+    if (!data.checkoutUrl) {
+      throw new Error("Payment link was not received.");
+    }
+
+    // Redirect to Stripe Checkout
+    window.location.href = data.checkoutUrl;
 
   } catch (error) {
     setBookingError(
@@ -315,10 +321,11 @@ const handleBookingSubmit = async (
         ? error.message
         : "Something went wrong."
     );
-  } finally {
+
     setBookingSubmitting(false);
   }
 };
+
 
 
   if (authLoading || loading) {
@@ -784,7 +791,9 @@ const handleBookingSubmit = async (
                   disabled={bookingSubmitting}
                   className="w-full rounded-full bg-[#26382b] px-6 py-3 font-bold text-white transition hover:bg-[#3c5742] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {bookingSubmitting ? "Submitting..." : "Confirm Booking"}
+                  {bookingSubmitting
+  ? "Redirecting to Payment..."
+  : "Confirm Booking"}
                 </button>
               </form>
             </div>
