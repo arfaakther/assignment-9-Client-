@@ -25,8 +25,8 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { label: "Home", href: "/", },
   { label: "All Equipment", href: "/equipments" },
-  { label: "About Us", href: "/#about" },
-  { label: "Contact Us", href: "/#contact" },
+  { label: "About Us", href: "/#footer" },
+  { label: "Contact Us", href: "/#footer" },
   { label: "How It Works", href: "/#how-it-works" },
 ] as const
 

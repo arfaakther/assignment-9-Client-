@@ -1,4 +1,8 @@
+
+"use client";
+
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
   Users,
   Package,
@@ -7,30 +11,42 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-const stats = [
-  {
-    label: "Total Users",
-    value: "—",
-    icon: Users,
-  },
-  {
-    label: "Total Equipment",
-    value: "—",
-    icon: Package,
-  },
-  {
-    label: "Total Rentals",
-    value: "—",
-    icon: CalendarCheck,
-  },
-  {
-    label: "Pending Equipment",
-    value: "—",
-    icon: Clock,
-  },
-];
-
 export default function AdminDashboard() {
+  const [stats, setStats] = useState([
+    { label: "Total Users", value: 0, icon: Users },
+    { label: "Total Equipment", value: 0, icon: Package },
+    { label: "Total Rentals", value: 0, icon: CalendarCheck },
+    { label: "Pending Equipment", value: 0, icon: Clock },
+  ]);
+
+  useEffect(() => {
+    async function loadStats() {
+      try {
+        const response = await fetch("/api/admin/overview");
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load statistics");
+        }
+
+        setStats([
+          { label: "Total Users", value: data.totalUsers, icon: Users },
+          { label: "Total Equipment", value: data.totalEquipment, icon: Package },
+          { label: "Total Rentals", value: data.totalRentals, icon: CalendarCheck },
+          {
+            label: "Pending Equipment",
+            value: data.pendingEquipment,
+            icon: Clock,
+          },
+        ]);
+      } catch (error) {
+        console.error("Dashboard error:", error);
+      }
+    }
+
+    loadStats();
+  }, []);
+
   return (
     <div>
       <div>

@@ -6,18 +6,16 @@ import { Search } from "lucide-react";
 
 type Rental = {
   _id: string;
-  customerName?: string;
-  customerEmail?: string;
+  userName?: string;
+  userEmail?: string;
   ownerName?: string;
   ownerEmail?: string;
   equipmentName?: string;
   startDate?: string;
   endDate?: string;
-  rentalDuration?: string;
-  totalAmount?: number;
-  bookingAmount?: number;
+  totalPrice?: number;
   paymentStatus?: string;
-  bookingStatus?: string;
+  status?: string;
 };
 
 export default function AllRentalsPage() {
@@ -30,6 +28,7 @@ export default function AllRentalsPage() {
   const fetchRentals = async () => {
     try {
       setLoading(true);
+
       const response = await fetch("/api/admin/rentals");
       const data = await response.json();
 
@@ -39,7 +38,9 @@ export default function AllRentalsPage() {
 
       setRentals(data);
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Something went wrong");
+      setMessage(
+        error instanceof Error ? error.message : "Something went wrong"
+      );
     } finally {
       setLoading(false);
     }
@@ -81,8 +82,8 @@ export default function AllRentalsPage() {
 
   const filteredRentals = rentals.filter((rental) => {
     const searchText = [
-      rental.customerName,
-      rental.customerEmail,
+      rental.userName,
+      rental.userEmail,
       rental.ownerName,
       rental.ownerEmail,
       rental.equipmentName,
@@ -97,7 +98,11 @@ export default function AllRentalsPage() {
   return (
     <div>
       <p className="text-sm font-semibold text-[#8b9589]">ADMINISTRATION</p>
-      <h1 className="mt-2 text-3xl font-black text-[#26382b]">All Rentals</h1>
+
+      <h1 className="mt-2 text-3xl font-black text-[#26382b]">
+        All Rentals
+      </h1>
+
       <p className="mt-2 text-sm text-[#737d72]">
         Monitor bookings, customers, owners, and rental payments.
       </p>
@@ -107,16 +112,21 @@ export default function AllRentalsPage() {
           { label: "Total Rentals", value: rentals.length },
           {
             label: "Pending Bookings",
-            value: rentals.filter((r) => r.bookingStatus === "pending").length,
+            value: rentals.filter((r) => r.status === "pending").length,
           },
           {
             label: "Paid Rentals",
             value: rentals.filter((r) => r.paymentStatus === "paid").length,
           },
         ].map((item) => (
-          <div key={item.label} className="rounded-2xl border border-[#e7e1db] bg-white p-5">
+          <div
+            key={item.label}
+            className="rounded-2xl border border-[#e7e1db] bg-white p-5"
+          >
             <p className="text-sm text-[#737d72]">{item.label}</p>
-            <h2 className="mt-2 text-3xl font-black text-[#26382b]">{item.value}</h2>
+            <h2 className="mt-2 text-3xl font-black text-[#26382b]">
+              {item.value}
+            </h2>
           </div>
         ))}
       </div>
@@ -124,21 +134,15 @@ export default function AllRentalsPage() {
       <div className="mt-7 rounded-3xl border border-[#e7e1db] bg-white p-5 sm:p-6">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h2 className="text-xl font-bold text-[#26382b]">Rental Records</h2>
+            <h2 className="text-xl font-bold text-[#26382b]">
+              Rental Records
+            </h2>
             <p className="mt-1 text-sm text-[#737d72]">
               View and manage all rental bookings.
             </p>
           </div>
 
-          <div className="relative">
-            <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8b9589]" />
-            <input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search rentals..."
-              className="w-full rounded-xl border border-[#e7e1db] bg-[#faf7f3] py-3 pl-9 pr-3 text-sm outline-none sm:w-64"
-            />
-          </div>
+          
         </div>
 
         {message && (
@@ -163,20 +167,39 @@ export default function AllRentalsPage() {
 
             <tbody>
               {loading ? (
-                <tr><td colSpan={7} className="py-12 text-center text-[#737d72]">Loading rentals...</td></tr>
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-[#737d72]">
+                    Loading rentals...
+                  </td>
+                </tr>
               ) : filteredRentals.length === 0 ? (
-                <tr><td colSpan={7} className="py-12 text-center text-[#737d72]">No rental records found.</td></tr>
+                <tr>
+                  <td colSpan={7} className="py-12 text-center text-[#737d72]">
+                    No rental records found.
+                  </td>
+                </tr>
               ) : (
                 filteredRentals.map((rental) => (
-                  <tr key={rental._id} className="border-b border-[#e7e1db] last:border-0">
+                  <tr
+                    key={rental._id}
+                    className="border-b border-[#e7e1db] last:border-0"
+                  >
                     <td className="px-4 py-4">
-                      <p className="font-bold text-[#26382b]">{rental.customerName || "—"}</p>
-                      <p className="mt-1 text-xs text-[#8b9589]">{rental.customerEmail || ""}</p>
+                      <p className="font-bold text-[#26382b]">
+                        {rental.userName || "—"}
+                      </p>
+                      <p className="mt-1 text-xs text-[#8b9589]">
+                        {rental.userEmail || ""}
+                      </p>
                     </td>
 
                     <td className="px-4 py-4">
-                      <p className="font-semibold text-[#26382b]">{rental.ownerName || "—"}</p>
-                      <p className="mt-1 text-xs text-[#8b9589]">{rental.ownerEmail || ""}</p>
+                      <p className="font-semibold text-[#26382b]">
+                        {rental.ownerName || "—"}
+                      </p>
+                      <p className="mt-1 text-xs text-[#8b9589]">
+                        {rental.ownerEmail || ""}
+                      </p>
                     </td>
 
                     <td className="px-4 py-4 font-semibold text-[#26382b]">
@@ -184,14 +207,13 @@ export default function AllRentalsPage() {
                     </td>
 
                     <td className="px-4 py-4 text-[#737d72]">
-                      {rental.rentalDuration ||
-                        (rental.startDate && rental.endDate
-                          ? `${new Date(rental.startDate).toLocaleDateString()} – ${new Date(rental.endDate).toLocaleDateString()}`
-                          : "—")}
+                      {rental.startDate && rental.endDate
+                        ? `${new Date(rental.startDate).toLocaleDateString()} – ${new Date(rental.endDate).toLocaleDateString()}`
+                        : "—"}
                     </td>
 
                     <td className="px-4 py-4 font-bold text-[#26382b]">
-                      ৳{rental.totalAmount ?? rental.bookingAmount ?? 0}
+                      ৳{rental.totalPrice ?? 0}
                     </td>
 
                     <td className="px-4 py-4">
@@ -199,9 +221,13 @@ export default function AllRentalsPage() {
                         value={rental.paymentStatus || "pending"}
                         disabled={savingId === rental._id}
                         onChange={(e) =>
-                          updateRental(rental._id, "paymentStatus", e.target.value)
+                          updateRental(
+                            rental._id,
+                            "paymentStatus",
+                            e.target.value
+                          )
                         }
-                        className="rounded-lg border border-[#e7e1db] bg-[#faf7f3] px-2 py-2 text-xs outline-none"
+                        className="rounded-lg border border-[#e7e1db] bg-[#faf7f3] px-3 py-2 text-xs text-[#26382b] outline-none focus:border-[#26382b]"
                       >
                         <option value="pending">Pending</option>
                         <option value="paid">Paid</option>
@@ -212,12 +238,16 @@ export default function AllRentalsPage() {
 
                     <td className="px-4 py-4">
                       <select
-                        value={rental.bookingStatus || "pending"}
+                        value={rental.status || "pending"}
                         disabled={savingId === rental._id}
                         onChange={(e) =>
-                          updateRental(rental._id, "bookingStatus", e.target.value)
+                          updateRental(
+                            rental._id,
+                            "bookingStatus",
+                            e.target.value
+                          )
                         }
-                        className="rounded-lg border border-[#e7e1db] bg-[#faf7f3] px-2 py-2 text-xs outline-none"
+                        className="rounded-lg border border-[#e7e1db] bg-[#faf7f3] px-3 py-2 text-xs text-[#26382b] outline-none focus:border-[#26382b]"
                       >
                         <option value="pending">Pending</option>
                         <option value="confirmed">Confirmed</option>
@@ -237,3 +267,4 @@ export default function AllRentalsPage() {
     </div>
   );
 }
+

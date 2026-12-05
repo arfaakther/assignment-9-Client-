@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils"
 type FormErrors = {
   name?: string
   email?: string
+  role?:string
   image?: string
   password?: string
   confirmPassword?: string
@@ -76,6 +77,7 @@ export default function SignUpPage() {
 
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
+  const [role, setRole] = useState<"user" | "owner">("user")
   const [image, setImage] = useState("")
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
@@ -142,12 +144,13 @@ export default function SignUpPage() {
 
     try {
       const { error } = await signUp.email({
-        name: name.trim(),
-        email: email.trim(),
-        image: image.trim(),
-        password,
-        callbackURL: "/",
-      })
+  name: name.trim(),
+  email: email.trim(),
+  image: image.trim(),
+  password,
+  role,
+  callbackURL: "/",
+})
 
       if (error) {
         setFormError(
@@ -414,6 +417,51 @@ export default function SignUpPage() {
 
                   <FieldError>{errors.email}</FieldError>
                 </div>
+
+
+{/* Account type */}
+<div>
+  <label className="mb-2 block text-[13px] font-semibold text-ink">
+    Choose your account type
+  </label>
+
+  <div className="grid grid-cols-2 gap-3">
+    <button
+      type="button"
+      onClick={() => setRole("user")}
+      className={cn(
+        "rounded-xl border p-3 text-left transition",
+        role === "user"
+          ? "border-[#A8D832] bg-[#f4f8eb] ring-2 ring-[#A8D832]/20"
+          : "border-[#e7e1db] bg-white hover:bg-[#faf7f4]"
+      )}
+    >
+      <Package className="mb-2 size-5 text-[#173F35]" />
+      <p className="text-sm font-bold text-ink">User</p>
+      <p className="mt-1 text-xs text-ink-muted">
+        Rent equipment
+      </p>
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setRole("owner")}
+      className={cn(
+        "rounded-xl border p-3 text-left transition",
+        role === "owner"
+          ? "border-[#A8D832] bg-[#f4f8eb] ring-2 ring-[#A8D832]/20"
+          : "border-[#e7e1db] bg-white hover:bg-[#faf7f4]"
+      )}
+    >
+      <ShieldCheck className="mb-2 size-5 text-[#173F35]" />
+      <p className="text-sm font-bold text-ink">Owner</p>
+      <p className="mt-1 text-xs text-ink-muted">
+        List your equipment
+      </p>
+    </button>
+  </div>
+</div>
+
 
                 {/* Profile image */}
                 <div>

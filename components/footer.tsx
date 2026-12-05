@@ -34,7 +34,7 @@ const socials = [
 
 export function Footer() {
   return (
-    <footer>
+    <footer id="footer">
       <div className="mx-auto max-w-[1320px] px-5 pt-16 pb-12 sm:px-8">
         <div className="relative overflow-hidden rounded-[2rem] bg-[#D7F36A] p-6 shadow-[0_24px_60px_-30px_rgba(23,63,53,0.5)] sm:p-8">
           <div
@@ -66,7 +66,7 @@ export function Footer() {
             </div>
 
             <Link
-              href="/#equipment"
+              href="/equipments"
               className="group inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-[#173F35] px-6 text-sm font-bold text-white transition-colors hover:bg-[#24574A]"
             >
               Browse equipment

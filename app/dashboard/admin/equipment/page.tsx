@@ -411,9 +411,9 @@ export default function AllEquipmentPage() {
 
               <button
                 onClick={() => setEditing(null)}
-                className="rounded-full p-2 hover:bg-[#f6f1ec]"
+                className="rounded-full p-2 hover:bg-red-100"
               >
-                <X size={20} />
+                <X className="text-[#f85712]" size={20} />
               </button>
             </div>
 
