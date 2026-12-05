@@ -1,3 +1,4 @@
+
 import Link from "next/link"
 import {
   ArrowRight,
@@ -10,20 +11,22 @@ import {
 
 const exploreLinks = [
   { label: "Home", href: "/" },
-  { label: "All Equipment", href: "/#equipment" },
+  { label: "All Equipment", href: "/equipments" },
   { label: "About Us", href: "/#about" },
-  { label: "Contact Us", href: "/#contact" },
+ { 
+  label: "Contact Us",
+  href: "https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloop.com&su=Contact%20GearLoop"
+},
   { label: "How It Works", href: "/#how-it-works" },
 ]
 
 const rentalLinks = [
-  { label: "Power Tools", href: "/#equipment" },
-  { label: "Event Gear", href: "/#equipment" },
-  { label: "Outdoor & Travel", href: "/#equipment" },
-  { label: "Electronics", href: "/#equipment" },
-  { label: "Camera & AV", href: "/#equipment" },
+  { label: "Power Tools", href: "/equipments?category=Power%20Tools" },
+  { label: "Event Gear", href: "/equipments?category=Event%20Equipment" },
+  { label: "Outdoor & Travel", href: "/equipments?category=Outdoor%20%26%20Travel" },
+  { label: "Electronics", href: "/equipments?category=Electronics" },
+  { label: "Camera & AV", href: "/equipments?category=Audio%20%26%20Video" },
 ]
-
 const socials = [
   { label: "Facebook", href: "#", Icon: FacebookIcon },
   { label: "Instagram", href: "#", Icon: InstagramIcon },
@@ -188,13 +191,15 @@ export function Footer() {
                 <p className="mt-1 text-xs text-white/50">
                   Questions about listing your gear?
                 </p>
-                <Link
-                  href="/#contact"
-                  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#D7F36A] transition-colors hover:text-white"
-                >
-                  Talk to us
-                  <ArrowUpRight className="size-3.5" />
-                </Link>
+                <a
+  href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloop.com&su=Owner%20Support"
+  target="_blank"
+  rel="noopener noreferrer"
+  className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#D7F36A] transition-colors hover:text-white"
+>
+  Talk to us
+  <ArrowUpRight className="size-3.5" />
+</a>
               </div>
             </div>
           </div>

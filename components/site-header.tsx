@@ -26,7 +26,10 @@ const navItems = [
   { label: "Home", href: "/#top", },
   { label: "All Equipment", href: "/equipments" },
   { label: "About Us", href: "/#footer" },
-  { label: "Contact Us", href: "/#footer" },
+ { 
+  label: "Contact Us",
+  href: "https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloop.com&su=Contact%20GearLoop"
+},
   { label: "How It Works", href: "/#how-it-works" },
 ] as const
 
