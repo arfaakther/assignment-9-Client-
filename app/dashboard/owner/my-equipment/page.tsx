@@ -161,16 +161,16 @@ export default function MyEquipmentPage() {
 
                   <td className="px-4 py-4">
                     <div className="flex items-center gap-2">
-                      <Link
-                        href={`/owner/add-equipment?edit=${item._id}`}
-                        title="Update"
-                        className="grid size-9 place-items-center rounded-lg bg-[#eaf3df] text-[#456b25] hover:bg-[#dfeccd]"
-                      >
-                        <Edit size={16} />
-                      </Link>
+                       <Link
+    href={`/dashboard/owner/add-equipment?edit=${item._id}`}
+    title="Update"
+    className="grid size-9 place-items-center rounded-lg bg-[#eaf3df] text-[#456b25] hover:bg-[#dfeccd]"
+  >
+    <Edit size={16} />
+  </Link>
 
                       <Link
-                        href={`/equipment/${item._id}`}
+                        href={`/equipments/${item._id}`}
                         title="View Details"
                         className="grid size-9 place-items-center rounded-lg bg-[#f6f4ef] text-ink hover:bg-[#eee9e3]"
                       >

@@ -31,7 +31,7 @@ export default function OwnerRentalsPage() {
   useEffect(() => {
     const loadRentals = async () => {
       try {
-        const response = await fetch("/api/owner/rentals", {
+        const response = await fetch("/api/owners/rentals", {
           cache: "no-store",
         })
         const data = await response.json()
