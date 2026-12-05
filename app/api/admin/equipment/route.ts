@@ -8,7 +8,7 @@ export async function GET() {
 
     if (!admin.authorized) return admin.response;
 
-    const equipment = await db.collection("equipment")
+    const equipment = await db.collection("equipments")
       .find({})
       .sort({ createdAt: -1 })
       .toArray();

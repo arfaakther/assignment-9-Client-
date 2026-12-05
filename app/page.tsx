@@ -11,7 +11,7 @@ export default function Page() {
     <div className="flex min-h-svh flex-col bg-[#faf7f3]">
      
 
-      <main className="flex-1">
+      <main id="top" className="flex-1">
         <Banner />
         <FeaturedEquipment />
       <Categories />

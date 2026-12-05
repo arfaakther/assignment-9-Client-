@@ -1,3 +1,4 @@
+
 import { NextResponse } from "next/server";
 import { ObjectId } from "mongodb";
 import { db } from "@/lib/mongodb";
@@ -13,8 +14,15 @@ export async function PATCH(
     if (!admin.authorized) return admin.response;
 
     const { id } = await params;
-    const body = await request.json();
 
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { message: "Invalid equipment ID" },
+        { status: 400 }
+      );
+    }
+
+    const body = await request.json();
     const update: Record<string, unknown> = {};
 
     if (body.status !== undefined) {
@@ -58,7 +66,7 @@ export async function PATCH(
 
     update.updatedAt = new Date();
 
-    const result = await db.collection("equipment").updateOne(
+    const result = await db.collection("equipments").updateOne(
       { _id: new ObjectId(id) },
       { $set: update }
     );
@@ -94,7 +102,14 @@ export async function DELETE(
 
     const { id } = await params;
 
-    const result = await db.collection("equipment").deleteOne({
+    if (!ObjectId.isValid(id)) {
+      return NextResponse.json(
+        { message: "Invalid equipment ID" },
+        { status: 400 }
+      );
+    }
+
+    const result = await db.collection("equipments").deleteOne({
       _id: new ObjectId(id),
     });
 

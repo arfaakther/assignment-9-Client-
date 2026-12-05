@@ -45,6 +45,7 @@ export async function POST(request: Request) {
         "Content-Type": "application/json",
         "x-internal-secret": INTERNAL_API_SECRET,
         "x-user-id": user.id,
+        "x-user-role": session.user.role || "user",
         "x-user-email": user.email || "",
         "x-user-name": user.name || "",
       },

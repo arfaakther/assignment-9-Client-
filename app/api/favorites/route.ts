@@ -23,6 +23,7 @@ export async function GET() {
         headers: {
           "x-internal-secret": process.env.INTERNAL_API_SECRET!,
           "x-user-id": session.user.id,
+          "x-user-role": session.user.role || "user",
           "x-user-name": session.user.name || "",
           "x-user-email": session.user.email || "",
         },

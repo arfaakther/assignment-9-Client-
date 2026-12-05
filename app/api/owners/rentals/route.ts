@@ -30,6 +30,7 @@ export async function GET() {
       headers: {
         "x-internal-secret": INTERNAL_API_SECRET,
         "x-user-id": session.user.id,
+        "x-user-role": session.user.role || "user",
       },
       cache: "no-store",
     });

@@ -47,6 +47,7 @@ export async function PATCH(
           "Content-Type": "application/json",
           "x-internal-secret": INTERNAL_API_SECRET,
           "x-user-id": session.user.id,
+          "x-user-role": session.user.role || "user",
         },
         body: JSON.stringify({
           status: body.status,

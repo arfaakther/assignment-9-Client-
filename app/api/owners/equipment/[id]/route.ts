@@ -21,6 +21,7 @@ async function getUserHeaders() {
     "Content-Type": "application/json",
     "x-internal-secret": INTERNAL_API_SECRET || "",
     "x-user-id": session.user.id,
+    "x-user-role": session.user.role || "user",
     "x-user-name": session.user.name || "",
     "x-user-email": session.user.email || "",
   }
