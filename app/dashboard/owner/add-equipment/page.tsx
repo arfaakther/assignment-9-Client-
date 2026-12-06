@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useEffect, useState, type FormEvent } from "react"
+import { Suspense, useEffect, useState, type FormEvent } from "react"
 import { useSearchParams } from "next/navigation"
 import { ImagePlus, Loader2, UploadCloud } from "lucide-react"
 
@@ -31,7 +31,7 @@ const initialForm = {
   terms: "",
 }
 
-export default function AddEquipmentPage() {
+function AddEquipmentForm() {
   const searchParams = useSearchParams()
   const editId = searchParams.get("edit")
 
@@ -66,6 +66,7 @@ export default function AddEquipmentPage() {
           image: item.image || "",
           terms: item.terms || "",
         })
+
         setPreview(item.image || "")
       } catch (error) {
         setMessage(
@@ -150,16 +151,16 @@ export default function AddEquipmentPage() {
         availableQuantity: Number(form.availableQuantity),
       }
 
-const response = await fetch(
-  editId
-    ? `/api/owners/equipment/${editId}`
-    : "/api/owners/equipment",
-  {
-    method: editId ? "PATCH" : "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  }
-)
+      const response = await fetch(
+        editId
+          ? `/api/owners/equipment/${editId}`
+          : "/api/owners/equipment",
+        {
+          method: editId ? "PATCH" : "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        }
+      )
 
       const result = await response.json()
 
@@ -401,6 +402,7 @@ const response = await fetch(
               New equipment listings are submitted for admin approval.
             </p>
           </div>
+
           <span className="rounded-full bg-amber-50 px-4 py-2 text-xs font-bold capitalize text-amber-700">
             {editId ? "Existing status managed by admin" : "Pending"}
           </span>
@@ -422,6 +424,7 @@ const response = await fetch(
           ) : (
             <UploadCloud size={17} />
           )}
+
           {loading
             ? "Saving..."
             : editId
@@ -430,5 +433,22 @@ const response = await fetch(
         </button>
       </div>
     </form>
+  )
+}
+
+export default function AddEquipmentPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center py-20">
+          <Loader2 size={28} className="animate-spin text-[#668b36]" />
+          <span className="ml-3 text-sm text-ink-muted">
+            Loading equipment form...
+          </span>
+        </div>
+      }
+    >
+      <AddEquipmentForm />
+    </Suspense>
   )
 }

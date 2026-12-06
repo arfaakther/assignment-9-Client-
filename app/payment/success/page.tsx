@@ -1,12 +1,12 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
 
-export default function PaymentSuccessPage() {
+function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get("session_id");
 
@@ -57,7 +57,7 @@ export default function PaymentSuccessPage() {
   }, [sessionId]);
 
   return (
-    <main className="min-h-screen bg-[#faf7f3] flex items-center justify-center px-4">
+    <main className="flex min-h-screen items-center justify-center bg-[#faf7f3] px-4">
       <div className="w-full max-w-lg rounded-3xl bg-white p-8 text-center shadow-lg">
         {loading ? (
           <>
@@ -105,3 +105,21 @@ export default function PaymentSuccessPage() {
     </main>
   );
 }
+
+export default function PaymentSuccessPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-screen items-center justify-center bg-[#faf7f3] px-4">
+          <div className="text-center">
+            <Loader2 className="mx-auto mb-4 h-12 w-12 animate-spin text-[#26382b]" />
+            <p className="text-[#737d72]">Loading payment details...</p>
+          </div>
+        </main>
+      }
+    >
+      <PaymentSuccessContent />
+    </Suspense>
+  );
+}
+

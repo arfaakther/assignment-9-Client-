@@ -26,11 +26,12 @@ function getBackendHeaders(user: {
   id: string;
   name: string;
   email: string;
+ role?: string | null;
 }) {
   return {
     "x-internal-secret": INTERNAL_API_SECRET!,
     "x-user-id": user.id,
-    "x-user-role": session.user.role || "user",
+    "x-user-role": user.role || "user",
     "x-user-name": user.name || "",
     "x-user-email": user.email || "",
   };

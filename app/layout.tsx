@@ -1,29 +1,28 @@
-import { cookies } from "next/headers"
-import { Geist, Geist_Mono } from "next/font/google"
 
-import "./globals.css"
-import { AuthProvider } from "@/components/auth-provider"
-import { ThemeProvider } from "@/components/theme-provider"
-import { AUTH_ROLE_COOKIE, isUserRole } from "@/lib/auth-types"
+import { Geist, Geist_Mono } from "next/font/google";
+
+import "./globals.css";
+import { AuthProvider } from "@/components/auth-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { cn } from "@/lib/utils";
 import { Footer } from "@/components/footer";
 import { SiteHeader } from "@/components/site-header";
 
-const geist = Geist({ subsets: ["latin"], variable: "--font-sans" })
+const geist = Geist({
+  subsets: ["latin"],
+  variable: "--font-sans",
+});
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
-})
+});
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
-  const role = (await cookies()).get(AUTH_ROLE_COOKIE)?.value
-  const initialUser = isUserRole(role) ? demoUsers[role] : null
-
   return (
     <html
       lang="en"
@@ -37,13 +36,13 @@ export default async function RootLayout({
     >
       <body>
         <ThemeProvider>
-          <AuthProvider initialUser={initialUser}>
-             <SiteHeader />
+          <AuthProvider>
+            <SiteHeader />
             {children}
-           <Footer />
+            <Footer />
           </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
-  )
+  );
 }

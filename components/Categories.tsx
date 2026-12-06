@@ -15,31 +15,43 @@ const categories = [
     name: "Construction Equipment",
     value: "Construction Equipment",
     icon: HardHat,
+    color: "bg-[#eaf3df]",
+    description: "Tools and machinery for every construction project.",
   },
   {
     name: "Photography Equipment",
     value: "Photography",
     icon: Camera,
+    color: "bg-[#e9eaf7]",
+    description: "Cameras and gear to capture every moment.",
   },
   {
     name: "Vehicles & Transportation",
     value: "Vehicles",
     icon: CarFront,
+    color: "bg-[#f8e9dc]",
+    description: "Reliable transport for work and travel.",
   },
   {
     name: "Agriculture Equipment",
     value: "Gardening Equipment",
     icon: Tractor,
+    color: "bg-[#e5f0e8]",
+    description: "Equipment for farming and gardening tasks.",
   },
   {
     name: "Electronics",
     value: "Audio & Video",
     icon: Laptop,
+    color: "bg-[#e7edf5]",
+    description: "Electronics and technology for your needs.",
   },
   {
     name: "Event Equipment",
     value: "Other",
     icon: PartyPopper,
+    color: "bg-[#f6e9ef]",
+    description: "Everything you need for special occasions.",
   },
 ];
 
@@ -100,3 +112,5 @@ export function Categories() {
     </section>
   );
 }
+
+

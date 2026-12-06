@@ -12,8 +12,14 @@ export async function PATCH(
   try {
     const admin = await verifyAdmin();
 
-    if (!admin.authorized) return admin.response;
+if (!admin.authorized) return admin.response;
 
+if (!admin.user) {
+  return NextResponse.json(
+    { message: "Admin authentication required" },
+    { status: 401 }
+  );
+}
     const { id } = await params;
     const body = await request.json();
 
