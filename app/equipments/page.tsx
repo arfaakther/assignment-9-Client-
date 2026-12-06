@@ -101,7 +101,7 @@ export default function EquipmentsPage() {
         params.set("sort", sort);
 
         const response = await fetch(
-          `http://localhost:5000/equipments?${params.toString()}`,
+          `https://gearloop-server-two.vercel.app/equipments?${params.toString()}`,
           { signal: controller.signal }
         );
 

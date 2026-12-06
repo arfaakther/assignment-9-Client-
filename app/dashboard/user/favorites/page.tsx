@@ -16,7 +16,7 @@ type Favorite = {
   image: string;
 };
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://gearloop-server-two.vercel.app";
 
 export default function FavoritesPage() {
   const { user, isLoading: authLoading } = useAuth();
