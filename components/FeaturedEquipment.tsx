@@ -28,7 +28,7 @@ export function FeaturedEquipment() {
     const fetchEquipment = async () => {
       try {
         const response = await fetch(
-          "http://localhost:5000/equipments?limit=6&sort=recent"
+          "https://gearloop-server-two.vercel.app/equipments?limit=6&sort=recent"
         );
 
         if (!response.ok) {

@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Search, Pencil, Trash2, X, Check } from "lucide-react";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://gearloop-server-two.vercel.app";
 
 type Equipment = {
   _id: string;

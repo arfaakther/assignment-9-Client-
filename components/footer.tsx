@@ -114,7 +114,7 @@ export function Footer() {
 
               <div className="mt-6 space-y-2.5 text-sm text-white/60">
                 <a
-                  href="mailto:hello@gearloop.com"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloop.com&su=Contact%20GearLoop"
                   className="flex items-center gap-2.5 transition-colors hover:text-[#D7F36A]"
                 >
                   <Mail className="size-4 shrink-0 text-[#D7F36A]" />
@@ -192,7 +192,7 @@ export function Footer() {
                   Questions about listing your gear?
                 </p>
                 <a
-  href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloop.com&su=Owner%20Support"
+  href="https://mail.google.com/mail/?view=cm&fs=1&to=hello@gearloopOwner.com&su=Owner%20Support"
   target="_blank"
   rel="noopener noreferrer"
   className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#D7F36A] transition-colors hover:text-white"

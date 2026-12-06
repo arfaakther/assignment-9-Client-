@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Search } from "lucide-react";
 
 type Rental = {
   _id: string;
@@ -21,7 +20,6 @@ type Rental = {
 export default function AllRentalsPage() {
   const [rentals, setRentals] = useState<Rental[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
   const [message, setMessage] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
 
@@ -80,24 +78,11 @@ export default function AllRentalsPage() {
     }
   };
 
-  const filteredRentals = rentals.filter((rental) => {
-    const searchText = [
-      rental.userName,
-      rental.userEmail,
-      rental.ownerName,
-      rental.ownerEmail,
-      rental.equipmentName,
-    ]
-      .filter(Boolean)
-      .join(" ")
-      .toLowerCase();
-
-    return searchText.includes(search.toLowerCase());
-  });
-
   return (
     <div>
-      <p className="text-sm font-semibold text-[#8b9589]">ADMINISTRATION</p>
+      <p className="text-sm font-semibold text-[#8b9589]">
+        ADMINISTRATION
+      </p>
 
       <h1 className="mt-2 text-3xl font-black text-[#26382b]">
         All Rentals
@@ -132,17 +117,13 @@ export default function AllRentalsPage() {
       </div>
 
       <div className="mt-7 rounded-3xl border border-[#e7e1db] bg-white p-5 sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h2 className="text-xl font-bold text-[#26382b]">
-              Rental Records
-            </h2>
-            <p className="mt-1 text-sm text-[#737d72]">
-              View and manage all rental bookings.
-            </p>
-          </div>
-
-          
+        <div>
+          <h2 className="text-xl font-bold text-[#26382b]">
+            Rental Records
+          </h2>
+          <p className="mt-1 text-sm text-[#737d72]">
+            View and manage all rental bookings.
+          </p>
         </div>
 
         {message && (
@@ -172,14 +153,14 @@ export default function AllRentalsPage() {
                     Loading rentals...
                   </td>
                 </tr>
-              ) : filteredRentals.length === 0 ? (
+              ) : rentals.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-[#737d72]">
                     No rental records found.
                   </td>
                 </tr>
               ) : (
-                filteredRentals.map((rental) => (
+                rentals.map((rental) => (
                   <tr
                     key={rental._id}
                     className="border-b border-[#e7e1db] last:border-0"
