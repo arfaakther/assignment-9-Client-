@@ -1,21 +1,94 @@
-# Next.js template
 
-This is a Next.js template with shadcn/ui.
+# GearLoop – Equipment Rental Platform
 
-## Adding components
+## Project Name
+GearLoop
 
-To add components to your app, run the following command:
+## Purpose
+GearLoop is an online equipment rental platform where users can rent equipment from verified owners. Equipment owners can list their products for rent, manage bookings, and earn money. Admins can manage users, equipment listings, and rentals.
 
-```bash
-npx shadcn@latest add button
-```
+## Live Website
+https://gearloop-client-plum.vercel.app/
 
-This will place the ui components in the `components` directory.
+## Key Features
 
-## Using components
+### Authentication
+- User registration and login.
+- Google authentication.
+- Role-based access for Admin, Owner, and Customer.
+- User profile management.
 
-To use the components in your app, import them as follows:
+### Customer Features
+- Browse all available equipment.
+- Search equipment by name and location.
+- Filter equipment by category, rental type, price, and availability.
+- View equipment details.
+- Add and remove favorite equipment.
+- Book equipment with rental dates and quantity.
+- Pay securely through Stripe Checkout.
+- View rental history and payment status.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+### Owner Features
+- Add new equipment listings.
+- Edit and delete equipment.
+- Manage equipment availability.
+- View rental requests.
+- Manage rental bookings.
+- Update owner profile.
+
+### Admin Features
+- View all registered users.
+- Manage user roles.
+- View all equipment listings.
+- Approve or reject equipment.
+- Edit and delete equipment.
+- View and manage rental records.
+
+### Additional Features
+- Responsive design for mobile, tablet, and desktop.
+- Animated user interface.
+- Secure server-side API routes.
+- MongoDB database integration.
+- Stripe payment verification.
+
+## Technologies Used
+
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Lucide React
+
+### Backend
+- Node.js
+- Express.js
+- MongoDB
+- Better Auth
+
+### Payment Integration
+- Stripe Checkout
+
+### Other Tools & Services
+- Vercel – Deployment
+- Google OAuth – Authentication
+- ImgBB – Image Hosting
+
+## NPM Packages Used
+
+- next
+- react
+- react-dom
+- typescript
+- tailwindcss
+- framer-motion
+- lucide-react
+- better-auth
+- @better-auth/mongo-adapter
+- mongodb
+- express
+- stripe
+
+## Developer
+GearLoop – Equipment Rental Platform
