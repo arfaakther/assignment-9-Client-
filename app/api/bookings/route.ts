@@ -88,12 +88,16 @@ export async function GET() {
     }
 
     const response = await fetch(`${BACKEND_URL}/bookings/my-bookings`, {
-      headers: {
-        "x-internal-secret": INTERNAL_API_SECRET,
-        "x-user-id": user.id,
-      },
-      cache: "no-store",
-    });
+  method: "GET",
+  headers: {
+    "x-internal-secret": INTERNAL_API_SECRET,
+    "x-user-id": user.id,
+    "x-user-role": user.role || "user",
+    "x-user-email": user.email || "",
+    "x-user-name": user.name || "",
+  },
+  cache: "no-store",
+});
 
     const data = await response.json();
 
@@ -111,6 +115,7 @@ export async function GET() {
 }
 
 // Verify Stripe payment after returning from Checkout
+
 export async function PATCH(request: Request) {
   try {
     const user = await getAuthenticatedUser();
@@ -145,6 +150,7 @@ export async function PATCH(request: Request) {
         headers: {
           "x-internal-secret": INTERNAL_API_SECRET,
           "x-user-id": user.id,
+          "x-user-role": user.role || "user",
           "x-user-email": user.email || "",
           "x-user-name": user.name || "",
         },
@@ -166,3 +172,4 @@ export async function PATCH(request: Request) {
     );
   }
 }
+

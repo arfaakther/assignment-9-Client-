@@ -16,7 +16,7 @@ type Favorite = {
   image: string;
 };
 
-const API_URL = "https://gearloop-server-two.vercel.app";
+
 
 export default function FavoritesPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -40,9 +40,9 @@ export default function FavoritesPage() {
         setLoading(true);
         setError("");
 
-        const response = await fetch(
-          `${API_URL}/favorites/${user.id}`
-        );
+       const response = await fetch("/api/favorites", {
+  cache: "no-store",
+});
 
         if (!response.ok) {
           throw new Error("Failed to load favorites.");
@@ -72,18 +72,9 @@ export default function FavoritesPage() {
       setRemovingId(favoriteId);
       setError("");
 
-      const response = await fetch(
-        `${API_URL}/favorites/${favoriteId}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userId: user.id,
-          }),
-        }
-      );
+      const response = await fetch(`/api/favorites/${favoriteId}`, {
+  method: "DELETE",
+});
 
       const data = await response.json();
 

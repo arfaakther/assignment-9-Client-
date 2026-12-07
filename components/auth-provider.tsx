@@ -3,7 +3,6 @@
 
 import * as React from "react"
 import { authClient } from "@/lib/auth-client"
-
 import type { AuthUser, UserRole } from "@/lib/auth-types"
 
 type AuthContextValue = {
@@ -24,20 +23,17 @@ export function AuthProvider({
 }) {
   const { data: session, isPending } = authClient.useSession()
 
-  const user = React.useMemo<AuthUser | null>(() => {
-    if (!session?.user) {
-      return isPending ? initialUser : null
-    }
-
-    const sessionUser = session.user as typeof session.user & {
-      role?: UserRole
-    }
-
-    return {
-      ...sessionUser,
-      role: sessionUser.role || "user",
-    } as AuthUser
-  }, [session, isPending, initialUser])
+  const user: AuthUser | null = session?.user
+    ? ({
+        ...session.user,
+        role:
+          (session.user as typeof session.user & {
+            role?: UserRole
+          }).role || "user",
+      } as AuthUser)
+    : isPending
+      ? initialUser
+      : null
 
   const login = React.useCallback(
     async (email: string, password: string) => {
@@ -59,17 +55,16 @@ export function AuthProvider({
     if (error) {
       throw new Error(error.message || "Logout failed. Please try again.")
     }
+
+    window.location.href = "/login"
   }, [])
 
-  const value = React.useMemo(
-    () => ({
-      user,
-      isLoading: isPending,
-      login,
-      logout,
-    }),
-    [user, isPending, login, logout]
-  )
+  const value = {
+    user,
+    isLoading: isPending,
+    login,
+    logout,
+  }
 
   return (
     <AuthContext.Provider value={value}>

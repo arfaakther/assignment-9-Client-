@@ -85,10 +85,12 @@ export default function EquipmentDetailsPage() {
         setLoading(true);
         setError("");
 
-        const [equipmentResponse, favoritesResponse] = await Promise.all([
-          fetch(`${API_URL}/equipments/${id}`),
-          fetch(`${API_URL}/favorites/${user.id}`),
-        ]);
+       const [equipmentResponse, favoritesResponse] = await Promise.all([
+  fetch(`${API_URL}/equipments/${id}`),
+  fetch("/api/favorites", {
+    cache: "no-store",
+  }),
+]);
 
         if (!equipmentResponse.ok) {
           throw new Error(
@@ -139,18 +141,9 @@ export default function EquipmentDetailsPage() {
       setFavoriteMessage("");
 
       if (favoriteId) {
-        const response = await fetch(
-          `${API_URL}/favorites/${favoriteId}`,
-          {
-            method: "DELETE",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: user.id,
-            }),
-          }
-        );
+       const response = await fetch(`/api/favorites/${favoriteId}`, {
+  method: "DELETE",
+});
 
         const data = await response.json();
 
@@ -161,16 +154,15 @@ export default function EquipmentDetailsPage() {
         setFavoriteId("");
         setFavoriteMessage("Removed from favorites.");
       } else {
-        const response = await fetch(`${API_URL}/favorites`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userId: user.id,
-            equipmentId: id,
-          }),
-        });
+       const response = await fetch("/api/favorites", {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    equipmentId: id,
+  }),
+});
 
         const data = await response.json();
 
@@ -178,9 +170,9 @@ export default function EquipmentDetailsPage() {
           throw new Error(data.message || "Failed to add favorite.");
         }
 
-        const favoritesResponse = await fetch(
-          `${API_URL}/favorites/${user.id}`
-        );
+       const favoritesResponse = await fetch("/api/favorites", {
+  cache: "no-store",
+});
 
         if (favoritesResponse.ok) {
           const favoritesData = await favoritesResponse.json();

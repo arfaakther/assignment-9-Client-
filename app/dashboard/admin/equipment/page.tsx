@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { Search, Pencil, Trash2, X, Check } from "lucide-react";
 
-const API_URL = "https://gearloop-server-two.vercel.app";
+
 
 type Equipment = {
   _id: string;
@@ -29,73 +29,72 @@ export default function AllEquipmentPage() {
   const [saving, setSaving] = useState(false);
 
   // Fetch all equipment
-  const fetchEquipment = async () => {
-    try {
-      setLoading(true);
+ const fetchEquipment = async () => {
+  try {
+    setLoading(true);
 
-      const response = await fetch(`${API_URL}/admin/equipments`);
-      const data = await response.json();
+    const response = await fetch("/api/admin/equipments", {
+      cache: "no-store",
+    });
 
-      if (!response.ok) {
-        throw new Error(data.message || "Could not load equipment.");
-      }
+    const data = await response.json();
 
-      setEquipment(data);
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Something went wrong."
-      );
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+      throw new Error(data.message || "Could not load equipment.");
     }
-  };
+
+    setEquipment(data);
+    setMessage("");
+  } catch (error) {
+    setMessage(
+      error instanceof Error ? error.message : "Something went wrong."
+    );
+  } finally {
+    setLoading(false);
+  }
+};
 
   useEffect(() => {
     fetchEquipment();
   }, []);
 
   // Update equipment or change its status
-  const updateEquipment = async (
-    id: string,
-    updates: Partial<Equipment>
-  ) => {
-    try {
-      setSaving(true);
-      setMessage("");
+ 
+const updateEquipment = async (
+  id: string,
+  updates: Partial<Equipment>
+) => {
+  try {
+    setSaving(true);
 
-      const response = await fetch(
-        `${API_URL}/admin/equipments/${id}`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(updates),
-        }
-      );
+    const response = await fetch(`/api/admin/equipments/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(updates),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.message || "Update failed.");
-      }
-
-      setEditing(null);
-      setMessage(data.message || "Equipment updated successfully.");
-
-      await fetchEquipment();
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Update failed."
-      );
-    } finally {
-      setSaving(false);
+    if (!response.ok) {
+      throw new Error(data.message || "Could not update equipment.");
     }
-  };
+
+    setEditing(null); // Close edit modal
+
+    await fetchEquipment();
+
+    setMessage("Equipment updated successfully.");
+  } catch (error) {
+    setMessage(
+      error instanceof Error ? error.message : "Update failed."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   // Approve or reject equipment
   const handleStatusChange = async (
@@ -106,38 +105,34 @@ export default function AllEquipmentPage() {
   };
 
   // Delete equipment
-  const deleteEquipment = async (id: string) => {
-    try {
-      setSaving(true);
-      setMessage("");
 
-      const response = await fetch(
-        `${API_URL}/admin/equipments/${id}`,
-        {
-          method: "DELETE",
-        }
-      );
+const deleteEquipment = async (id: string) => {
+  try {
+    setSaving(true);
 
-      const data = await response.json();
+    const response = await fetch(`/api/admin/equipments/${id}`, {
+      method: "DELETE",
+    });
 
-      if (!response.ok) {
-        throw new Error(data.message || "Delete failed.");
-      }
+    const data = await response.json();
 
-      setDeleting(null);
-      setMessage(data.message || "Equipment deleted successfully.");
-
-      await fetchEquipment();
-    } catch (error) {
-      setMessage(
-        error instanceof Error
-          ? error.message
-          : "Delete failed."
-      );
-    } finally {
-      setSaving(false);
+    if (!response.ok) {
+      throw new Error(data.message || "Could not delete equipment.");
     }
-  };
+
+    setDeleting(null);
+    await fetchEquipment();
+
+    setMessage("Equipment deleted successfully.");
+  } catch (error) {
+    setMessage(
+      error instanceof Error ? error.message : "Delete failed."
+    );
+  } finally {
+    setSaving(false);
+  }
+};
+
 
   // Search and filter
   const filteredEquipment = equipment.filter((item) => {
